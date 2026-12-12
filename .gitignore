@@ -55,3 +55,16 @@ disease xray.png
 
 # Misc local generated files
 *.png
+
+# Research generated datasets / splits
+research_v4/caption/aligned/
+research_v4/caption/aligned_classifier/
+research_v4/caption/aligned_v2/
+research_v4/caption/guided_v2/
+research_v4/caption/oof_guidance/
+
+# External cloned repositories
+research_v4/external/
+
+# Archived development copies
+research_v4/archive/
