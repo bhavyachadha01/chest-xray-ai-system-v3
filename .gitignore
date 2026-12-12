@@ -1,38 +1,57 @@
-﻿.venv/
-venv/
-env/
+﻿# Virtual environments
+.venv/
+.venv_clinical/
 
-.vscode/
-
+# Python cache
 __pycache__/
-**/__pycache__/
 *.pyc
 *.pyo
 
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary / backup application files
+app_before_*.py
+app_full.txt
+backup_before_v4_*/
+
+# Large datasets / generated data
 data/
-test_images/
+processed/
 
-*.png
-*.jpg
-*.jpeg
-*.dcm
-
-*.pdf
-*.zip
-*.tgz
-*.tar
-*.tar.gz
-*.crdownload
-
-models/
+# Model checkpoints
 *.pth
 *.pt
 *.ckpt
 
-*.npy
-*.npz
+# Hugging Face / caches
+.cache/
+huggingface/
 
-*.log
+# Generated results
+results/
+
+# Research generated outputs that should remain local
+research_v4/results/
+research_v4/figures/
+
+# Temporary files
 *.tmp
+*.log
 
-gradio_cached_examples/
+# Large archives / downloads
+*.pdf
+*.zip
+*.tgz
+*.crdownload
+
+# Local test images
+test_images/
+normal xray.png
+disease xray.png
+
+# Misc local generated files
+*.png

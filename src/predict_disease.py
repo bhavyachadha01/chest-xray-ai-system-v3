@@ -16,7 +16,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = (
     PROJECT_ROOT
     / "models"
-    / "best_classifier_v3.pth"
+    / "research_v4"
+    / "aligned_resnet50_weighted_bce_standard_seed42_ep5.pth"
 )
 
 
@@ -37,23 +38,22 @@ CLASSES = [
 
 
 # ============================================================
-# FINAL V3 APPLICATION THRESHOLDS
+# FINAL FROZEN APPLICATION THRESHOLDS
 #
-# Derived from V3 VALIDATION data only.
-# Target: approximately 95% per-class specificity.
-#
-# These are conservative application thresholds.
+# Derived from aligned validation data only.
+# Selection method: maximum validation F1.
+# Frozen before final test evaluation.
 # ============================================================
 
 CLASS_THRESHOLDS = {
-    "atelectasis": 0.740,
-    "cardiomegaly": 0.640,
-    "emphysema": 0.490,
-    "opacity": 0.715,
-    "pneumothorax": 0.270,
-    "pleural_effusion": 0.735,
-    "nodule": 0.595,
-    "scarring": 0.645,
+    "atelectasis": 0.615206539631,
+    "cardiomegaly": 0.630000000000,
+    "emphysema": 0.744954109192,
+    "opacity": 0.497582376003,
+    "pneumothorax": 1.000000000000,
+    "pleural_effusion": 0.834725081921,
+    "nodule": 1.000000000000,
+    "scarring": 0.389157801867,
 }
 
 
@@ -61,14 +61,14 @@ CLASS_THRESHOLDS = {
 # LOW-SUPPORT CLASSES
 # ============================================================
 
-# Pneumothorax remains unreliable because the dataset
-# contains very few positive examples.
-#
-# Keep its score visible, but do not present it as a
-# confident standalone positive finding.
+# Pneumothorax and nodule had insufficient validation
+# support for threshold selection. Their scores remain
+# visible, but the application abstains from presenting
+# them as confident standalone positive findings.
 
 LOW_SUPPORT_CLASSES = {
-    "pneumothorax"
+    "pneumothorax",
+    "nodule"
 }
 
 
@@ -103,7 +103,7 @@ device = torch.device(
 # ============================================================
 # IMAGE PREPROCESSING
 #
-# Must match V3 validation/test preprocessing.
+# Must match frozen aligned ResNet50 preprocessing.
 # ============================================================
 
 transform = transforms.Compose([
@@ -130,7 +130,7 @@ transform = transforms.Compose([
 
 
 # ============================================================
-# LOAD V3 CLASSIFIER
+# LOAD FROZEN FINAL RESNET50 CLASSIFIER
 # ============================================================
 
 def load_classifier():
@@ -138,7 +138,7 @@ def load_classifier():
     if not MODEL_PATH.exists():
 
         raise FileNotFoundError(
-            f"V3 classifier checkpoint not found:\n"
+            f"Frozen final classifier checkpoint not found:\n"
             f"{MODEL_PATH}"
         )
 
@@ -146,7 +146,7 @@ def load_classifier():
     checkpoint = torch.load(
         MODEL_PATH,
         map_location=device,
-        weights_only=False
+        weights_only=True
     )
 
 
@@ -171,22 +171,34 @@ def load_classifier():
 
 
     # --------------------------------------------------------
-    # DenseNet121 architecture
+    # Frozen ResNet50 architecture
     # --------------------------------------------------------
 
-    model = models.densenet121(
+    architecture = str(
+        checkpoint.get(
+            "architecture",
+            ""
+        )
+    ).lower()
+
+    if architecture != "resnet50":
+        raise ValueError(
+            f"Expected frozen ResNet50 checkpoint, "
+            f"got: {architecture}"
+        )
+
+    model = models.resnet50(
         weights=None
     )
 
-
-    model.classifier = nn.Linear(
-        model.classifier.in_features,
+    model.fc = nn.Linear(
+        model.fc.in_features,
         num_classes
     )
 
 
     # --------------------------------------------------------
-    # Load V3 weights
+    # Load frozen final weights
     # --------------------------------------------------------
 
     model.load_state_dict(
@@ -337,7 +349,7 @@ def predict_diseases(
         # CONFIDENT POSITIVE
         # ----------------------------------------------------
 
-        # Pneumothorax is excluded from confident positives.
+        # Abstention classes are excluded from confident positives.
 
         positive = (
             above_threshold
@@ -365,7 +377,7 @@ def predict_diseases(
         )
 
 
-        # If low-support pneumothorax crosses threshold,
+        # If an abstention class crosses its display threshold,
         # keep it uncertain instead of positive.
 
         if (
@@ -530,7 +542,7 @@ def format_predictions(
 
 
     lines.append(
-        "Possible Findings / V3 Model Probabilities"
+        "Possible Findings / Frozen ResNet50 Scores"
     )
 
 
@@ -623,8 +635,9 @@ def format_predictions(
 
 
     lines.append(
-        "V3 application thresholds target approximately "
-        "95% per-class specificity on the validation split."
+        "Application thresholds were selected on the aligned "
+        "validation split by maximum F1 and frozen before "
+        "final test evaluation."
     )
 
 
@@ -736,7 +749,7 @@ def main():
 
 
     print(
-        "CHEST X-RAY DISEASE CLASSIFIER V3"
+        "FROZEN RESNET50 CHEST X-RAY CLASSIFIER"
     )
 
 
@@ -762,7 +775,7 @@ def main():
     print()
 
     print(
-        "Loading V3 classifier..."
+        "Loading frozen ResNet50 classifier..."
     )
 
 
