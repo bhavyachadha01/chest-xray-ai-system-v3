@@ -70,3 +70,47 @@ research_v4/external/
 research_v4/archive/
 
 research_v4/scripts/*_copy.txt
+
+# ============================================================
+# LOCAL DEVELOPMENT / EXPERIMENTAL ARTIFACTS
+# ============================================================
+
+# Local model directory
+models/
+
+# MIMIC/R5 generated or downloaded data
+research_v4/caption/mimic_r5/
+
+# Temporary application backups / snapshots
+app_broken_backup.py
+app_disease_v1_pretraining_snapshot.py
+tore app.py
+
+# One-off patch scripts
+patch_*.py
+fix_*.py
+
+# Superseded disease-model development scripts
+src/chest_xray_gate.py
+src/chest_xray_ood_v1.py
+src/predict_actual_disease.py
+src/predict_disease_before_specificity_fix.py
+src/predict_disease_v1.py
+src/predict_disease_v2.py
+
+# Superseded disease-model tests / validation
+test_disease_v1_known_samples.py
+test_disease_v2_known_samples.py
+test_known_disease_samples.py
+validate_disease_model_stream.py
+validate_disease_v1_final.py
+
+# One-off R5/MIMIC preparation helpers
+add_mimic_pretraining_r5.py
+add_r5_pretraining_loop.py
+build_r5_training_data.py
+prepare_mimic_r5.py
+prepare_mimic_r5_images.py
+
+# One-off application content expansion helper
+expand_medicine_info.py
