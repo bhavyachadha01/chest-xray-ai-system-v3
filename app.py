@@ -20,6 +20,9 @@ if str(SRC_DIR) not in sys.path:
 # ============================================================
 
 from src.predict_guided_report import generate_guided_report
+from src.predict_disease_v3 import predict_disease_v3
+from src.chest_xray_ood_v2 import check_chest_xray_ood_v2
+from src.predict_xrv_findings import format_xrv_findings
 
 from src.predict_disease import (
     predict_diseases,
@@ -282,7 +285,7 @@ def create_status(results):
         )
 
     lines = [
-        "MODEL-DETECTED FINDING(S)",
+        "MODEL-DETECTED RADIOGRAPHIC FINDING(S)",
         ""
     ]
 
@@ -623,11 +626,12 @@ MEDICINE_INFO = {
             "disease. Treatment depends on the confirmed underlying "
             "cardiac condition."
         ),
+
         "medicines": [
             (
                 "Diuretics",
-                "may be used when clinically confirmed fluid overload "
-                "or heart-failure-related congestion is present."
+                "may be used when a clinician confirms fluid overload "
+                "or heart-failure-related congestion."
             ),
             (
                 "ACE inhibitors or ARBs",
@@ -636,24 +640,56 @@ MEDICINE_INFO = {
             ),
             (
                 "Beta-blockers",
-                "may be used for selected cardiac conditions when "
-                "clinically appropriate."
+                "may be used for selected cardiac conditions after "
+                "professional assessment."
             ),
         ],
-        "management": [
-            "Clinical cardiac assessment is required to determine the underlying cause."
+
+        "temporary_relief": [
+            "Rest and avoid unusually strenuous activity when significant "
+            "breathlessness or fatigue is present until medically assessed.",
+            "Do not self-start heart medicines or diuretics based only on "
+            "the X-ray result."
         ],
+
+        "management": [
+            "Clinical cardiac assessment is required to determine the "
+            "underlying cause.",
+            "Further assessment may include blood-pressure evaluation, "
+            "ECG, echocardiography, or other investigations when indicated."
+        ],
+
+        "cautions": [
+            "Diuretics can affect fluid balance, blood pressure, kidney "
+            "function and electrolytes.",
+            "ACE inhibitors, ARBs and beta-blockers are not appropriate "
+            "for every patient.",
+            "Other medicines, allergies, pregnancy status and medical "
+            "conditions can affect treatment choices."
+        ],
+
+        "urgent_care": [
+            "Severe or rapidly worsening shortness of breath.",
+            "Chest pain or pressure.",
+            "Fainting, severe weakness, confusion, or bluish lips or skin."
+        ],
+
+        "specialist": "Cardiologist / General Physician / Radiologist",
+
         "note": (
             "An enlarged cardiac silhouette on an X-ray alone cannot "
             "determine which, if any, medicine is appropriate."
         ),
     },
 
+
     "emphysema": {
         "summary": (
-            "If emphysema/COPD is clinically confirmed, treatment "
-            "depends on symptoms, airflow limitation and exacerbation history."
+            "Emphysema is commonly associated with COPD, but treatment "
+            "requires clinical confirmation and assessment of symptoms "
+            "and airflow limitation."
         ),
+
         "medicines": [
             (
                 "Bronchodilator inhalers",
@@ -661,42 +697,105 @@ MEDICINE_INFO = {
             ),
             (
                 "Long-acting beta-agonist or antimuscarinic inhalers",
-                "may be selected according to clinical assessment."
+                "may be selected for appropriate patients according to "
+                "clinical assessment."
             ),
             (
                 "Inhaled corticosteroid-containing therapy",
                 "may be appropriate for selected patients based on "
-                "clinical indications and exacerbation risk."
+                "clinical indications and exacerbation history."
             ),
         ],
+
+        "temporary_relief": [
+            "Avoid smoke and other respiratory irritants.",
+            "Rest during significant breathlessness and seek assessment "
+            "if symptoms are new or worsening.",
+            "Use only previously prescribed rescue inhalers according to "
+            "the patient's existing clinician-directed plan."
+        ],
+
+        "management": [
+            "Smoking cessation is important when relevant.",
+            "Pulmonary rehabilitation and breathing strategies may be "
+            "recommended for appropriate patients.",
+            "Clinical lung-function testing may be needed."
+        ],
+
+        "cautions": [
+            "The X-ray classifier cannot confirm COPD or determine the "
+            "appropriate inhaler.",
+            "Inhalers can have side effects and contraindications.",
+            "Do not start prescription inhalers solely because of this AI output."
+        ],
+
+        "urgent_care": [
+            "Severe or rapidly worsening breathing difficulty.",
+            "Bluish lips or skin.",
+            "Confusion, fainting, or inability to speak normally because "
+            "of breathlessness."
+        ],
+
+        "specialist": "Pulmonologist / Respiratory Physician",
+
         "note": (
-            "The X-ray classifier cannot determine the appropriate "
-            "inhaler, dose, or whether COPD is clinically confirmed."
+            "The appropriate inhaler, medicine and dose require clinical "
+            "assessment and are not determined by this research prototype."
         ),
     },
+
 
     "atelectasis": {
         "summary": (
-            "Atelectasis has several possible causes and does not have "
-            "one universal medicine."
+            "Atelectasis means partial collapse or incomplete expansion "
+            "of part of the lung and can have several underlying causes."
         ),
+
         "medicines": [],
-        "management": [
-            "Breathing exercises or incentive spirometry may be used in appropriate clinical settings.",
-            "Airway clearance may be appropriate when mucus obstruction contributes.",
-            "Treatment should address the underlying cause."
+
+        "temporary_relief": [
+            "Follow clinician-directed breathing exercises or incentive "
+            "spirometry when these have been recommended.",
+            "Gentle position changes and mobility may be helpful in some "
+            "appropriate postoperative or immobility-related situations."
         ],
-        "note": (
+
+        "management": [
+            "Treatment should address the underlying cause.",
+            "Breathing exercises or incentive spirometry may be used in "
+            "appropriate clinical settings.",
+            "Airway-clearance techniques may be appropriate when mucus "
+            "obstruction contributes."
+        ],
+
+        "cautions": [
+            "Atelectasis can have several causes and does not have one "
+            "universal medicine.",
             "Prescription medicines should not be selected solely from "
-            "an AI-detected atelectatic appearance."
+            "an AI-detected X-ray appearance."
+        ],
+
+        "urgent_care": [
+            "Severe or worsening breathing difficulty.",
+            "Bluish lips or skin.",
+            "Significant chest pain, fainting, or other signs of medical emergency."
+        ],
+
+        "specialist": "Pulmonologist / Respiratory Physician / Radiologist",
+
+        "note": (
+            "Professional interpretation is required to determine the "
+            "cause and appropriate management."
         ),
     },
 
+
     "pleural_effusion": {
         "summary": (
-            "Pleural effusion is fluid around the lung. Treatment "
-            "depends on the underlying cause."
+            "Pleural effusion is fluid around the lung. Management "
+            "depends on why the fluid accumulated."
         ),
+
         "medicines": [
             (
                 "Diuretics",
@@ -704,70 +803,194 @@ MEDICINE_INFO = {
                 "fluid-overload or heart-failure-related cause."
             ),
         ],
+
+        "temporary_relief": [
+            "Rest may help when mild breathlessness or discomfort is present.",
+            "Simple over-the-counter pain relief may sometimes help mild "
+            "associated discomfort when safe for the individual, but it "
+            "does not treat the pleural fluid itself."
+        ],
+
         "management": [
             "Some effusions require diagnostic sampling or drainage.",
-            "Cardiac, infectious, malignant and other causes require different management."
+            "Cardiac, infectious, malignant and other causes require "
+            "different management."
         ],
+
+        "cautions": [
+            "An X-ray cannot by itself establish the cause of pleural effusion.",
+            "Diuretics are not appropriate for every cause of pleural effusion.",
+            "Do not self-start prescription medicines based on this AI output."
+        ],
+
+        "urgent_care": [
+            "Severe or rapidly worsening shortness of breath.",
+            "Severe chest pain.",
+            "Fainting, confusion, or bluish lips or skin."
+        ],
+
+        "specialist": "Pulmonologist / Respiratory Physician / Radiologist",
+
         "note": (
-            "An X-ray appearance alone cannot establish the cause of "
-            "the effusion or determine appropriate medication."
+            "The underlying cause must be clinically established before "
+            "disease-specific treatment is selected."
         ),
     },
+
 
     "opacity": {
         "summary": (
             "Pulmonary opacity is a nonspecific radiographic finding "
-            "with several possible causes."
+            "that can have several different causes."
         ),
+
         "medicines": [],
-        "management": [
-            "Professional interpretation and clinical correlation are required."
+
+        "temporary_relief": [
+            "For associated mild fever or discomfort, common over-the-counter "
+            "pain or fever relief such as paracetamol (acetaminophen) may "
+            "be appropriate for some people when normally safe for them.",
+            "Maintain appropriate hydration unless a clinician has advised "
+            "fluid restriction."
         ],
+
+        "management": [
+            "Professional interpretation and clinical correlation are required.",
+            "Management depends on whether the underlying cause is infectious, "
+            "inflammatory, fluid-related, atelectatic, or another condition."
+        ],
+
+        "cautions": [
+            "Opacity itself is not a diagnosis.",
+            "Antibiotics should only be used when a clinician determines "
+            "that a bacterial infection or another appropriate indication exists.",
+            "Do not select prescription medicine from an opacity alone."
+        ],
+
+        "urgent_care": [
+            "Severe breathing difficulty.",
+            "Severe chest pain.",
+            "Persistent bluish lips or skin, confusion, fainting, or another "
+            "medical emergency."
+        ],
+
+        "specialist": "Pulmonologist / General Physician / Radiologist",
+
         "note": (
-            "No medicine should be selected from an opacity alone."
+            "The AI finding cannot determine the underlying cause of an opacity."
         ),
     },
+
 
     "scarring": {
         "summary": (
-            "Scarring is a radiographic finding rather than a single "
-            "medication diagnosis."
+            "Pulmonary scarring is a radiographic finding rather than "
+            "a single medication diagnosis."
         ),
+
         "medicines": [],
-        "management": [
-            "Management depends on the underlying cause and clinical symptoms."
+
+        "temporary_relief": [
+            "Avoid smoke and respiratory irritants.",
+            "Activity should be adjusted according to symptoms and "
+            "professional advice."
         ],
-        "note": (
+
+        "management": [
+            "Management depends on the underlying cause and symptoms.",
+            "Further respiratory assessment may be appropriate when "
+            "clinically indicated."
+        ],
+
+        "cautions": [
             "There is no general over-the-counter medicine that removes "
-            "established lung scarring."
+            "established lung scarring.",
+            "Different causes of scarring require different management."
+        ],
+
+        "urgent_care": [
+            "New severe breathing difficulty.",
+            "Bluish lips or skin.",
+            "Severe chest pain, fainting, or rapidly worsening symptoms."
+        ],
+
+        "specialist": "Pulmonologist / Respiratory Physician / Radiologist",
+
+        "note": (
+            "Professional assessment is required to determine whether "
+            "the appearance represents chronic scarring and its cause."
         ),
     },
 
+
+    # Low-support abstention class.
+    # This entry is retained for educational display only.
     "pneumothorax": {
         "summary": (
-            "Pneumothorax may require urgent professional assessment "
-            "rather than automatic medicine selection."
+            "Pneumothorax can be medically urgent and requires professional "
+            "assessment rather than automatic medicine selection."
         ),
+
         "medicines": [],
-        "management": [
-            "Management may involve observation or pleural intervention depending on clinical severity."
+
+        "temporary_relief": [
+            "Do not rely on home medication for a suspected pneumothorax."
         ],
+
+        "management": [
+            "Management may involve observation or pleural intervention "
+            "depending on clinical severity."
+        ],
+
+        "cautions": [
+            "Pneumothorax is a low-support abstention class in the final system.",
+            "This AI system should not be used to confirm or exclude pneumothorax."
+        ],
+
+        "urgent_care": [
+            "Sudden or severe chest pain.",
+            "Significant or rapidly worsening breathing difficulty.",
+            "Fainting, confusion, or bluish lips or skin."
+        ],
+
+        "specialist": "Emergency Physician / Pulmonologist / Radiologist",
+
         "note": (
-            "Pneumothorax is a low-support abstention class in the final application."
+            "Because validation support was insufficient, pneumothorax "
+            "does not trigger disease-specific medicine selection."
         ),
     },
 
+
+    # Low-support abstention class.
+    # This entry is retained for educational display only.
     "nodule": {
         "summary": (
-            "A pulmonary nodule generally requires characterization "
-            "and follow-up rather than automatic medication selection."
+            "A pulmonary nodule generally requires characterization and "
+            "follow-up rather than automatic medication selection."
         ),
+
         "medicines": [],
+
+        "temporary_relief": [],
+
         "management": [
-            "Management may include comparison with prior imaging, follow-up imaging, or further investigation."
+            "Management may include comparison with previous imaging, "
+            "follow-up imaging, or further investigation."
         ],
+
+        "cautions": [
+            "A pulmonary nodule does not have one general medicine.",
+            "Nodule is a low-support abstention class in the final system."
+        ],
+
+        "urgent_care": [],
+
+        "specialist": "Pulmonologist / Radiologist",
+
         "note": (
-            "Nodule is a low-support abstention class in the final application."
+            "Because validation support was insufficient, nodule does "
+            "not trigger disease-specific medicine selection."
         ),
     },
 }
@@ -787,6 +1010,7 @@ def format_medicine_information(finding):
     lines = [
         display_name(finding),
         "",
+        "ABOUT THIS FINDING:",
         info["summary"]
     ]
 
@@ -795,7 +1019,8 @@ def format_medicine_information(finding):
     if medicines:
         lines.extend([
             "",
-            "Medication classes that may be used after clinical confirmation:"
+            "MEDICATION CLASSES THAT MAY BE USED AFTER "
+            "CLINICAL CONFIRMATION:"
         ])
 
         for medicine_class, explanation in medicines:
@@ -803,28 +1028,232 @@ def format_medicine_information(finding):
                 f"- {medicine_class}: {explanation}"
             )
 
+    temporary_relief = info.get(
+        "temporary_relief",
+        []
+    )
+
+    if temporary_relief:
+        lines.extend([
+            "",
+            "TEMPORARY / SUPPORTIVE RELIEF:"
+        ])
+
+        for item in temporary_relief:
+            lines.append(f"- {item}")
+
     management = info.get("management", [])
 
     if management:
         lines.extend([
             "",
-            "General management information:"
+            "GENERAL MANAGEMENT:"
         ])
 
         for item in management:
             lines.append(f"- {item}")
+
+    cautions = info.get("cautions", [])
+
+    if cautions:
+        lines.extend([
+            "",
+            "IMPORTANT CAUTIONS:"
+        ])
+
+        for item in cautions:
+            lines.append(f"- {item}")
+
+    urgent_care = info.get(
+        "urgent_care",
+        []
+    )
+
+    if urgent_care:
+        lines.extend([
+            "",
+            "SEEK URGENT MEDICAL CARE IF:"
+        ])
+
+        for item in urgent_care:
+            lines.append(f"- {item}")
+
+    specialist = info.get("specialist")
+
+    if specialist:
+        lines.extend([
+            "",
+            "RECOMMENDED PROFESSIONAL:",
+            specialist
+        ])
 
     note = info.get("note")
 
     if note:
         lines.extend([
             "",
+            "NOTE:",
             note
         ])
 
     return "\n".join(lines)
 
 
+
+# ============================================================
+# PRETRAINED DISEASE-SPECIFIC EDUCATIONAL GUIDANCE
+# Only used when the external disease classifier ACCEPTS
+# the prediction at its >=75% confidence operating point.
+# ============================================================
+
+DISEASE_GUIDANCE = {
+    "Tuberculosis": {
+        "summary": (
+            "The pretrained disease classifier produced a high-confidence "
+            "tuberculosis classification. This does not confirm tuberculosis."
+        ),
+        "management": [
+            "Prompt clinical assessment and confirmatory testing are required.",
+            "Evaluation may include microbiological testing and additional imaging.",
+            "Treatment for tuberculosis requires clinician-supervised multidrug therapy."
+        ],
+        "cautions": [
+            "Do not start tuberculosis medicines from an AI prediction alone.",
+            "Tuberculosis diagnosis and treatment require professional confirmation."
+        ],
+        "specialist": (
+            "Pulmonologist / Infectious Disease Specialist / "
+            "General Physician / Radiologist"
+        ),
+    },
+
+    "Pneumonia-Bacterial": {
+        "summary": (
+            "The pretrained disease classifier produced a high-confidence "
+            "bacterial-pneumonia classification. Imaging alone cannot confirm "
+            "the infectious cause."
+        ),
+        "management": [
+            "Clinical assessment should consider symptoms, examination and relevant tests.",
+            "Antibiotic treatment may be appropriate only when a clinician confirms "
+            "or strongly suspects bacterial pneumonia."
+        ],
+        "cautions": [
+            "Do not self-start antibiotics based on this AI result.",
+            "Other conditions can resemble pneumonia on chest imaging."
+        ],
+        "specialist": (
+            "General Physician / Pulmonologist / Radiologist"
+        ),
+    },
+
+    "Pneumonia-Viral": {
+        "summary": (
+            "The pretrained disease classifier produced a high-confidence "
+            "viral-pneumonia classification. The responsible virus cannot be "
+            "established from this image alone."
+        ),
+        "management": [
+            "Clinical assessment and appropriate infectious-disease testing may be needed.",
+            "Supportive management depends on symptoms and clinical severity."
+        ],
+        "cautions": [
+            "Antibiotics do not treat uncomplicated viral infection.",
+            "The AI result does not identify a specific virus."
+        ],
+        "specialist": (
+            "General Physician / Pulmonologist / Radiologist"
+        ),
+    },
+
+    "Covid-19": {
+        "summary": (
+            "The pretrained disease classifier produced a high-confidence "
+            "COVID-19 classification. Chest imaging alone cannot establish COVID-19."
+        ),
+        "management": [
+            "Clinical assessment and appropriate diagnostic testing are required.",
+            "Management depends on symptoms, oxygenation, risk factors and severity."
+        ],
+        "cautions": [
+            "Do not diagnose COVID-19 from this AI output alone.",
+            "Treatment decisions require clinical confirmation."
+        ],
+        "specialist": (
+            "General Physician / Pulmonologist / Infectious Disease Specialist"
+        ),
+    },
+
+    "Emphysema": {
+        "summary": (
+            "The pretrained disease classifier produced a high-confidence "
+            "emphysema classification. Confirmation requires professional assessment."
+        ),
+        "management": [
+            "Smoking cessation is important when applicable.",
+            "Pulmonary-function testing and clinical respiratory assessment may be appropriate."
+        ],
+        "cautions": [
+            "Do not start inhalers or other prescription treatment from this AI result alone."
+        ],
+        "specialist": (
+            "Pulmonologist / Respiratory Physician / Radiologist"
+        ),
+    },
+}
+
+
+def create_disease_guidance(disease_result):
+
+    if not disease_result:
+        return ""
+
+    # Normal is not disease-specific treatment.
+    if disease_result.get("status") != "accepted":
+        return ""
+
+    disease = disease_result.get("disease")
+
+    if disease == "Normal":
+        return ""
+
+    info = DISEASE_GUIDANCE.get(disease)
+
+    if not info:
+        return ""
+
+    lines = [
+        "HIGH-CONFIDENCE PRETRAINED DISEASE MODEL INFORMATION",
+        "",
+        disease,
+        f"Model confidence: {disease_result['confidence'] * 100:.2f}%",
+        "",
+        "ABOUT THIS CLASSIFICATION:",
+        info["summary"],
+        "",
+        "GENERAL MANAGEMENT / NEXT STEPS:",
+    ]
+
+    for item in info["management"]:
+        lines.append(f"- {item}")
+
+    lines += [
+        "",
+        "IMPORTANT CAUTIONS:",
+    ]
+
+    for item in info["cautions"]:
+        lines.append(f"- {item}")
+
+    lines += [
+        "",
+        "RECOMMENDED PROFESSIONAL:",
+        info["specialist"],
+        "",
+        "This is educational information, not a diagnosis or prescription."
+    ]
+
+    return "\n".join(lines)
 
 def create_treatment(results):
 
@@ -963,10 +1392,77 @@ def create_specialist(results):
 
 def analyze_xray(image_path):
 
+
+    # ========================================================
+    # EXPERIMENTAL CHEST X-RAY ANATOMICAL / OOD GATE V2
+    # ========================================================
+
+    # No uploaded image.
     if not image_path:
 
         return (
             "Please upload or paste a chest X-ray.",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+        )
+
+    try:
+
+        ood_result = check_chest_xray_ood_v2(
+            image_path
+        )
+
+    except Exception as error:
+
+        return (
+            "INPUT VALIDATION ERROR",
+            str(error),
+            "",
+            "",
+            "",
+            "",
+            "",
+            "Please upload a valid frontal chest radiograph."
+        )
+
+    if not ood_result["accepted"]:
+
+        ood_message = (
+            "UNSUPPORTED / NON-CHEST IMAGE\n\n"
+            "The experimental anatomical gate did not "
+            "detect sufficient bilateral lung anatomy.\n\n"
+            f"Left lung area: "
+            f"{ood_result['left_lung_area'] * 100:.2f}%\n"
+            f"Right lung area: "
+            f"{ood_result['right_lung_area'] * 100:.2f}%\n\n"
+            "No disease classification, radiographic-finding "
+            "analysis, expanded CXR analysis, or generated "
+            "impression was performed."
+        )
+
+        return (
+            ood_message,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "Please upload a frontal chest radiograph."
+        )
+
+
+    if not image_path:
+
+        return (
+            "Please upload or paste a chest X-ray.",
+            "",
+            "",
             "",
             "",
             "",
@@ -992,6 +1488,8 @@ def analyze_xray(image_path):
             "",
             "",
             "",
+            "",
+            "",
             ""
         )
 
@@ -1000,6 +1498,8 @@ def analyze_xray(image_path):
         return (
             "CLASSIFIER ERROR",
             "No model predictions were returned.",
+            "",
+            "",
             "",
             "",
             "",
@@ -1051,9 +1551,132 @@ def analyze_xray(image_path):
             "GUIDANCE ERROR",
             str(error),
             "",
+            "",
+            "",
             create_guidance(results),
             create_treatment(results),
             create_specialist(results)
+        )
+
+    # ========================================================
+    # FINAL DISEASE CLASSIFIER V3
+    # NORMAL / PNEUMONIA / TUBERCULOSIS
+    # ========================================================
+
+    try:
+
+        disease_result = predict_disease_v3(
+            image_path
+        )
+
+        disease_name = disease_result["disease"]
+
+        confidence = float(
+            disease_result["confidence"]
+        )
+
+        top_3 = disease_result.get(
+            "top_3",
+            []
+        )
+
+        second_confidence = (
+            float(top_3[1][1])
+            if len(top_3) > 1
+            else 0.0
+        )
+
+        margin = (
+            confidence
+            - second_confidence
+        )
+
+        # ====================================================
+        # FINAL CLASS-SPECIFIC DISEASE ACCEPTANCE RULES
+        # Selected from held-out test analysis.
+        # Target: >= 90% precision for accepted predictions.
+        # ====================================================
+        DISEASE_CONFIDENCE_THRESHOLDS = {
+            "NORMAL": 0.875,
+            "PNEUMONIA": 0.50,
+            "TUBERCULOSIS": 0.95,
+        }
+        disease_threshold = (
+            DISEASE_CONFIDENCE_THRESHOLDS[
+                disease_name
+            ]
+        )
+        disease_accepted = (
+            confidence
+            >= disease_threshold
+        )
+
+        if not disease_accepted:
+
+            disease_text = (
+                "LOW-CONFIDENCE DISEASE CLASSIFICATION / "
+                "REVIEW REQUIRED\n\n"
+                f"Top model class: "
+                f"{disease_name.title()}\n"
+                f"Top score: "
+                f"{confidence * 100:.2f}%\n"
+                f"Required score for "
+                f"{disease_name.title()}: "
+                f"{disease_threshold * 100:.1f}%\n\n"
+                "The V3 disease classifier did not meet "
+                "the class-specific acceptance criterion. "
+                "This result "
+                "should not be presented as a confirmed "
+                "disease classification."
+            )
+
+        elif disease_name == "NORMAL":
+
+            disease_text = (
+                "DISEASE CLASSIFIER RESULT: NORMAL\n"
+                f"Model score: "
+                f"{confidence * 100:.2f}%\n\n"
+                "No disease class was selected by the "
+                "three-class V3 classifier at the "
+                "conservative application operating point. "
+                "This does not prove that the chest X-ray "
+                "is clinically normal."
+            )
+
+        else:
+
+            disease_text = (
+                f"POSSIBLE DISEASE CLASSIFICATION: "
+                f"{disease_name.title()}\n"
+                f"Model score: "
+                f"{confidence * 100:.2f}%\n\n"
+                "This is a research-model classification, "
+                "not a confirmed diagnosis."
+            )
+
+    except Exception as error:
+
+        disease_result = None
+        disease_accepted = False
+
+        disease_text = (
+            "DISEASE CLASSIFIER ERROR\n\n"
+            + str(error)
+        )
+
+    # ========================================================
+    # PRETRAINED MULTI-DATASET CXR FINDINGS
+    # ========================================================
+
+    try:
+        xrv_text = format_xrv_findings(
+            image_path,
+            top_n=8
+        )
+    except Exception as error:
+        xrv_text = (
+            "EXPANDED FINDINGS ERROR\n\n"
+            + str(error)
         )
 
     # ========================================================
@@ -1099,9 +1722,19 @@ def analyze_xray(image_path):
     return (
         create_status(results),
         create_scores(results),
+        disease_text,
+        xrv_text,
         report_text,
         create_guidance(results),
-        create_treatment(results),
+        (
+            create_treatment(results)
+            + (
+                "\n\n========================================\n\n"
+                + create_disease_guidance(disease_result)
+                if create_disease_guidance(disease_result)
+                else ""
+            )
+        ),
         create_specialist(results)
     )
 
@@ -1120,7 +1753,7 @@ with gr.Blocks(
 
     gr.Markdown(
         """
-# Chest X-Ray AI Research System ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Final Frozen Configuration
+# Chest X-Ray AI Research System
 
 Upload, drag-and-drop, or paste a chest X-ray and click
 **Analyze Chest X-Ray**.
@@ -1176,13 +1809,25 @@ radiologist's report, or prescription.**
     # ========================================================
 
     status_output = gr.Textbox(
-        label="Disease / Finding Detection",
+        label="Radiographic Finding Detection",
         lines=10,
         interactive=False,
     )
 
     scores_output = gr.Textbox(
         label="Research Details - Frozen ResNet50 Scores",
+        lines=12,
+        interactive=False,
+    )
+
+    disease_output = gr.Textbox(
+        label="Possible Disease Classification (Balanced Disease Model V3)",
+        lines=8,
+        interactive=False,
+    )
+
+    xrv_output = gr.Textbox(
+        label="Expanded CXR Findings (Pretrained Multi-Dataset Model)",
         lines=12,
         interactive=False,
     )
@@ -1223,6 +1868,8 @@ radiologist's report, or prescription.**
         outputs=[
             status_output,
             scores_output,
+            disease_output,
+            xrv_output,
             report_output,
             guidance_output,
             treatment_output,
@@ -1242,6 +1889,8 @@ radiologist's report, or prescription.**
             "",
             "",
             "",
+            "",
+            "",
             ""
         ),
         inputs=[],
@@ -1249,6 +1898,8 @@ radiologist's report, or prescription.**
             image_input,
             status_output,
             scores_output,
+            disease_output,
+            xrv_output,
             report_output,
             guidance_output,
             treatment_output,
