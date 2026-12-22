@@ -447,7 +447,7 @@ def create_report(results):
             "IMPRESSION:",
             (
                 "One or more selected classifier findings "
-                "crossed the conservative V3 application "
+                "crossed the frozen finding-classifier application "
                 "threshold."
             ),
             "",
@@ -1102,8 +1102,8 @@ def format_medicine_information(finding):
 
 # ============================================================
 # PRETRAINED DISEASE-SPECIFIC EDUCATIONAL GUIDANCE
-# Only used when the external disease classifier ACCEPTS
-# the prediction at its >=75% confidence operating point.
+# Only used when the external disease classifier prediction
+# passes its final class-specific acceptance threshold.
 # ============================================================
 
 DISEASE_GUIDANCE = {
@@ -1638,7 +1638,7 @@ def analyze_xray(image_path):
                 f"{confidence * 100:.2f}%\n\n"
                 "No disease class was selected by the "
                 "three-class V3 classifier at the "
-                "conservative application operating point. "
+                "final class-specific acceptance criterion. "
                 "This does not prove that the chest X-ray "
                 "is clinically normal."
             )
@@ -1760,14 +1760,17 @@ Upload, drag-and-drop, or paste a chest X-ray and click
 
 ### Outputs
 
-- Frozen aligned ResNet50 finding classifier
-- Eight model scores
-- Possible Finding / Model Not Confident /
-  No Selected Finding Detected
-- Classifier-guided structured radiology summary
-- General guidance
-- Educational symptom-relief information
-- Recommended medical specialist
+- Frozen aligned ResNet50 eight-finding classifier
+- Class-specific ResNet50 model scores
+- Balanced Disease Model V3 classification:
+  Normal / Pneumonia / Tuberculosis
+- Class-specific V3 disease acceptance thresholds
+- Expanded CXR findings from a pretrained multi-dataset model
+- R4 Guided Transformer impression
+- Clinical guidance
+- General educational medicine / management information
+- Recommended professional review
+- Experimental chest X-ray anatomical / OOD input validation
 
 **Research and educational prototype only.  
 This system does not provide a medical diagnosis,
