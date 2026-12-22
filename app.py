@@ -597,8 +597,8 @@ def create_guidance(results):
     # --------------------------------------------------------
 
     return (
-        "No selected finding crossed the conservative "
-        "V3 application threshold.\n\n"
+        "No selected finding crossed the frozen "
+        "finding-classifier application threshold.\n\n"
         "This does not prove that the chest X-ray is normal. "
         "The V3 model can miss abnormalities at this "
         "high-specificity operating point. Symptoms, medical "
